@@ -113,11 +113,16 @@ footer { color: var(--muted); font-size: 0.8rem; }
         <button type="button" id="prev" aria-label="Previous slide">← Previous</button>
         <button type="button" id="next" aria-label="Next slide">Next →</button>
       </div>
-      <button type="button" class="music" id="music" aria-pressed="false">
+      <button type="button" class="music" data-song="song1" aria-pressed="false">
         <span class="mi" aria-hidden="true">▶</span>
         <span><span class="ml">Play the music</span><span class="mt">Solitude (Slowed) · juno, blindheart</span></span>
       </button>
-      <audio id="song" src="media/music-solitude-slowed.m4a" loop preload="none"></audio>
+      <button type="button" class="music" data-song="song2" aria-pressed="false" hidden>
+        <span class="mi" aria-hidden="true">▶</span>
+        <span><span class="ml">Play option 2</span><span class="mt">End Of Line (Slowed + Reverb) · CARA, Sylvxra, Discokid</span></span>
+      </button>
+      <audio id="song1" src="media/music-solitude-slowed.m4a" loop preload="none"></audio>
+      <audio id="song2" src="media/music-end-of-line.m4a" loop preload="none"></audio>
     </div>
   </section>
 
@@ -190,12 +195,22 @@ track.addEventListener("keydown", function (e) {
   if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
   if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
 });
-var song = document.getElementById("song"), mb = document.getElementById("music");
-mb.addEventListener("click", function () {
-  if (song.paused) { var p = song.play(); if (p && p.catch) p.catch(function () {}); } else { song.pause(); }
+var compare = /[?&]compare\b/.test(location.search);
+document.querySelectorAll(".music").forEach(function (mb, k) {
+  var song = document.getElementById(mb.dataset.song);
+  var playLabel = k === 0 ? (compare ? "Play option 1" : "Play the music") : "Play option 2";
+  var pauseLabel = k === 0 && !compare ? "Pause the music" : "Pause option " + (k + 1);
+  mb.querySelector(".ml").textContent = playLabel;
+  if (k > 0 && compare) mb.hidden = false;
+  mb.addEventListener("click", function () {
+    if (song.paused) {
+      document.querySelectorAll("audio").forEach(function (a) { if (a !== song) a.pause(); });
+      var p = song.play(); if (p && p.catch) p.catch(function () {});
+    } else { song.pause(); }
+  });
+  song.addEventListener("play", function () { mb.setAttribute("aria-pressed", "true"); mb.querySelector(".mi").textContent = "❚❚"; mb.querySelector(".ml").textContent = pauseLabel; });
+  song.addEventListener("pause", function () { mb.setAttribute("aria-pressed", "false"); mb.querySelector(".mi").textContent = "▶"; mb.querySelector(".ml").textContent = playLabel; });
 });
-song.addEventListener("play", function () { mb.setAttribute("aria-pressed", "true"); mb.querySelector(".mi").textContent = "❚❚"; mb.querySelector(".ml").textContent = "Pause the music"; });
-song.addEventListener("pause", function () { mb.setAttribute("aria-pressed", "false"); mb.querySelector(".mi").textContent = "▶"; mb.querySelector(".ml").textContent = "Play the music"; });
 update(0);
 </script>
 </body>
